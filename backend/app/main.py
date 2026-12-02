@@ -1,0 +1,21 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.health import router as health_router
+from app.core.config import APP_NAME, APP_VERSION, CORS_ORIGINS
+
+app = FastAPI(
+    title=APP_NAME,
+    version=APP_VERSION,
+    description="Backend API for the Network Intrusion Detection System (IDS) Simulation.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(health_router, prefix="/api")
