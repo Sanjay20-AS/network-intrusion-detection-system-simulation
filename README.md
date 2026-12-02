@@ -95,3 +95,23 @@ curl -X POST http://localhost:8000/api/alerts/analyze \
   -H "Content-Type: application/json" \
   -d '{"use_sample": true, "sample_size": 60, "seed": 42, "enable_ml": false}'
 ```
+
+## Phase 5: SQLite Persistence & SOC Investigation
+
+> **Note:** This is a local educational SOC simulation (no authentication/RBAC), not a production multi-user SIEM/SOC platform.
+
+### SQLite Architecture (`backend/app/database/`)
+- **Database path**: Configured via `DATABASE_PATH` (defaults to `data/ids_simulation.db`).
+- **Automatic initialization**: `init_db()` runs on FastAPI startup (`CREATE TABLE IF NOT EXISTS`) without resetting existing data.
+- **Tables**:
+  - `analysis_runs`: Stores `run_id`, `created_at`, `total_flows_analyzed`, `total_alerts_generated`, `severity_counts`, `ml_enabled`, `ml_status`.
+  - `alerts`: Stores alert details, `status` (`OPEN`, `INVESTIGATING`, `RESOLVED`, `FALSE_POSITIVE`), `first_seen`, `last_seen`, and `occurrence_count`.
+  - `investigation_notes`: Stores analyst notes linked to `alerts(alert_id)` via foreign key.
+- **Repeated Alerts**: Re-ingesting an existing `alert_id` increments `occurrence_count` and updates `last_seen` and `evidence` while **preserving** the analyst's `status`, `first_seen`, and `investigation_notes`.
+
+### SOC Investigation Endpoints
+- `GET /api/alerts` — List alerts with filters (`severity`, `status`, `category`, `source_ip`, `rule_id`, `start_time`, `end_time`) and pagination (`page`, `page_size`).
+- `GET /api/alerts/summary` — Aggregate counts by severity, status, and total analysis runs.
+- `GET /api/alerts/{alert_id}` — Full alert details and investigation notes.
+- `PATCH /api/alerts/{alert_id}/status` — Update status (`OPEN`, `INVESTIGATING`, `RESOLVED`, `FALSE_POSITIVE`).
+- `POST /api/alerts/{alert_id}/notes` — Add an investigation note (1–2000 chars).
