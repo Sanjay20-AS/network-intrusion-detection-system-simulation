@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.detection import router as detection_router
 from app.api.health import router as health_router
 from app.api.traffic import router as traffic_router
 from app.core.config import APP_NAME, APP_VERSION, CORS_ORIGINS
@@ -21,3 +22,4 @@ app.add_middleware(
 
 app.include_router(health_router, prefix="/api")
 app.include_router(traffic_router, prefix="/api")
+app.include_router(detection_router, prefix="/api")
