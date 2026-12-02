@@ -63,7 +63,7 @@ export default function OverviewDashboard({ summary, trafficSummary, loading }) 
         {trafficSummary ? (
           <div className="traffic-meta">
             <p>
-              <strong>Sample Flows:</strong> {trafficSummary.total_records} |{' '}
+              <strong>Baseline Sample Flows:</strong> {trafficSummary.total_records} |{' '}
               <strong>Analysis Runs:</strong> {summary?.total_analysis_runs ?? 0}
             </p>
             <p>

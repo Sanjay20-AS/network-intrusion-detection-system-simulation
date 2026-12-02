@@ -92,7 +92,19 @@ export default function AlertsManager({
                   className={selectedAlertId === alert.alert_id ? 'selected-row' : ''}
                   onClick={() => onSelectAlert(alert.alert_id)}
                 >
-                  <td><code>{alert.alert_id}</code></td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn-link"
+                      aria-label={`Investigate alert ${alert.alert_id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectAlert(alert.alert_id);
+                      }}
+                    >
+                      <code>{alert.alert_id}</code>
+                    </button>
+                  </td>
                   <td>{alert.title}</td>
                   <td>
                     <span className={`pill sev-${alert.severity.toLowerCase()}`}>
