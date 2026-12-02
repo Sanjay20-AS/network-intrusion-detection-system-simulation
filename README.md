@@ -71,3 +71,27 @@ curl -X POST http://localhost:8000/api/detection/analyze \
   -H "Content-Type: application/json" \
   -d '{"use_sample": true, "sample_size": 50, "seed": 42}'
 ```
+
+## Phase 4: Optional Machine Learning, Alert Engine & Risk Scoring
+
+### Optional Isolation Forest (`backend/app/ids/ml_detector.py`)
+Isolation Forest is an unsupervised algorithm that isolates unusual flows by randomly splitting numeric traffic features (`total_packets`, `total_bytes`, `average_packet_size`, `packets_per_second`, `bytes_per_second`, `connection_duration`, `source_port_numeric`, `destination_port_numeric`). It is **disabled by default** and imported lazily so the core IDS works even if `scikit-learn` is not installed.
+
+To install optional ML support:
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pip install -r requirements-ml.txt
+```
+
+### Alert Engine & Risk Scoring (`backend/app/ids/alert_engine.py`)
+Findings are converted into deduplicated alerts with deterministic `ALT-...` IDs, sorted by descending `risk_score` (0–100):
+- `0–19`: Informational | `20–39`: Low | `40–64`: Medium | `65–84`: High | `85–100`: Critical
+
+> **Simulation Notice:** Alerts and risk scores are educational simulation indicators, not proof of actual malicious activity.
+
+### Alerts API Usage
+```bash
+curl -X POST http://localhost:8000/api/alerts/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"use_sample": true, "sample_size": 60, "seed": 42, "enable_ml": false}'
+```
